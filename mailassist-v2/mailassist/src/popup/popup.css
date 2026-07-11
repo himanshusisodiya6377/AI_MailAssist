@@ -1,0 +1,175 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --indigo:       #4F46E5;
+  --indigo-light: #EEF2FF;
+  --indigo-dark:  #3730A3;
+  --green:        #10B981;
+  --red:          #EF4444;
+  --amber:        #F59E0B;
+  --text:         #111827;
+  --text-2:       #6B7280;
+  --text-3:       #9CA3AF;
+  --bg:           #FFFFFF;
+  --bg-2:         #F9FAFB;
+  --border:       #E5E7EB;
+  --border-2:     #D1D5DB;
+  --radius:       8px;
+  --radius-sm:    5px;
+  --font:         -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text:         #F9FAFB;
+    --text-2:       #9CA3AF;
+    --text-3:       #6B7280;
+    --bg:           #1F2937;
+    --bg-2:         #111827;
+    --border:       #374151;
+    --border-2:     #4B5563;
+    --indigo-light: #1e1b4b;
+  }
+}
+
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  width: 310px;
+  min-height: 200px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.popup-wrap { display: flex; flex-direction: column; min-height: 100%; }
+
+/* ── Header ─────────────────────────────────────────────────── */
+.popup-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 15px 11px;
+  border-bottom: 1px solid var(--border);
+}
+.logo { display: flex; align-items: center; gap: 8px; }
+.logo-text { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.status-dot--unconfigured { background: var(--text-3); }
+.status-dot--ok           { background: var(--green); }
+.status-dot--error        { background: var(--red); }
+
+/* ── Main ───────────────────────────────────────────────────── */
+.popup-main { padding: 15px; flex: 1; }
+.section-intro { font-size: 12px; color: var(--text-2); line-height: 1.6; margin-bottom: 14px; }
+
+/* ── Forms ──────────────────────────────────────────────────── */
+.form-group { margin-bottom: 11px; }
+
+.form-label {
+  display: block; font-size: 11px; font-weight: 500;
+  color: var(--text-2); margin-bottom: 4px;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+
+.form-input,
+.form-select {
+  width: 100%; height: 32px; padding: 0 10px;
+  border: 1px solid var(--border-2); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text);
+  font-size: 12.5px; font-family: var(--font); outline: none;
+  transition: border-color 0.15s; appearance: none; -webkit-appearance: none;
+}
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  padding-right: 28px;
+}
+.form-input:focus,
+.form-select:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+}
+
+.field-hint { font-size: 11px; color: var(--text-3); margin-top: 4px; line-height: 1.5; }
+.field-hint code {
+  background: var(--bg-2); padding: 0 4px; border-radius: 3px;
+  font-family: monospace; font-size: 10.5px;
+}
+
+/* ── Key hint banner ────────────────────────────────────────── */
+.key-hint {
+  display: flex; align-items: flex-start; gap: 6px;
+  background: var(--indigo-light); border: 1px solid #C7D2FE;
+  border-radius: var(--radius-sm); padding: 8px 10px;
+  font-size: 11.5px; color: #3730A3; line-height: 1.5;
+  margin-bottom: 11px;
+}
+@media (prefers-color-scheme: dark) {
+  .key-hint { color: #A5B4FC; border-color: #312e81; }
+}
+.key-hint a { color: var(--indigo); text-decoration: none; font-weight: 500; }
+.key-hint a:hover { text-decoration: underline; }
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; height: 33px; padding: 0 13px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; font-family: var(--font);
+  cursor: pointer; transition: background 0.12s, opacity 0.12s; border: none;
+}
+.btn-primary {
+  width: 100%; background: var(--indigo); color: white; margin-top: 4px;
+}
+.btn-primary:hover   { background: var(--indigo-dark); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary {
+  background: var(--bg-2); color: var(--text); border: 1px solid var(--border-2);
+}
+.btn-secondary:hover { background: var(--border); }
+.btn-ghost { background: transparent; color: var(--text-2); font-size: 12px; }
+.btn-ghost:hover { color: var(--text); text-decoration: underline; }
+.btn-sm { height: 27px; padding: 0 10px; font-size: 12px; }
+
+/* ── Privacy note ───────────────────────────────────────────── */
+.privacy-note {
+  display: flex; align-items: flex-start; gap: 5px;
+  margin-top: 11px; font-size: 11px; color: var(--text-3); line-height: 1.5;
+}
+.privacy-note svg { flex-shrink: 0; margin-top: 1px; }
+
+/* ── Key card (configured state) ─────────────────────────────── */
+.key-card {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 11px;
+}
+.key-card-row {
+  display: flex; justify-content: space-between; align-items: center; padding: 3px 0;
+}
+.key-card-row + .key-card-row { border-top: 1px solid var(--border); margin-top: 3px; }
+.key-card-label {
+  font-size: 10.5px; font-weight: 500; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.key-card-value { font-size: 12px; color: var(--text); font-weight: 500; }
+.key-masked { font-family: monospace; letter-spacing: 1px; color: var(--text-2); }
+
+/* ── Test connection ─────────────────────────────────────────── */
+.test-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; margin-bottom: 9px; }
+.test-result { font-size: 12px; flex: 1; }
+.test-result.ok  { color: var(--green); }
+.test-result.err { color: var(--red); }
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.popup-footer {
+  padding: 9px 15px; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text-3); text-align: center;
+}
+
+.hidden { display: none !important; }
+
+.spinner {
+  display: inline-block; width: 11px; height: 11px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: white;
+  border-radius: 50%; animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

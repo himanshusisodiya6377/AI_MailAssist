@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailAssist</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-wrap">
+    <header class="popup-header">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <rect width="22" height="22" rx="6" fill="#4F46E5"/>
+          <path d="M4 7.5L11 12.5L18 7.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M4 7.5V15.5H18V7.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="15.5" cy="6.5" r="3" fill="#34D399" stroke="white" stroke-width="1.2"/>
+        </svg>
+        <span class="logo-text">MailAssist</span>
+      </div>
+      <span id="status-dot" class="status-dot status-dot--unconfigured" title="API key not set"></span>
+    </header>
+
+    <main class="popup-main">
+
+      <!-- ── Setup state ─────────────────────────────────────────── -->
+      <section id="section-setup" class="section hidden">
+        <p class="section-intro">Choose a provider, paste your API key, and start writing better emails.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="provider-select">AI provider</label>
+          <select id="provider-select" class="form-select">
+            <optgroup label="Cloud">
+              <option value="gemini">Google Gemini  (Flash, Pro)</option>
+              <option value="groq">Groq  (LLaMA 3, Mixtral)  — free tier</option>
+              <option value="openrouter">OpenRouter  (GPT-4o, Claude, Gemini & more)</option>
+              <option value="anthropic">Anthropic  (Claude Haiku, Sonnet)</option>
+            </optgroup>
+            <optgroup label="Local / self-hosted">
+              <option value="ollama">Ollama  (runs on your machine)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- Key hint shown per-provider -->
+        <div id="key-hint" class="key-hint hidden"></div>
+
+        <!-- API key input — hidden for Ollama -->
+        <div class="form-group" id="key-field-group">
+          <label class="form-label" for="api-key-input">API key</label>
+          <input id="api-key-input" type="password" class="form-input"
+            placeholder="sk-…" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <!-- Ollama base URL — shown only for Ollama -->
+        <div class="form-group hidden" id="ollama-url-group">
+          <label class="form-label" for="ollama-url-input">Ollama server URL</label>
+          <input id="ollama-url-input" type="text" class="form-input"
+            placeholder="http://localhost:11434" value="http://localhost:11434"
+            autocomplete="off" spellcheck="false" />
+          <p class="field-hint">Default is localhost. Change only if Ollama runs on a different machine.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="model-select">Model</label>
+          <select id="model-select" class="form-select"></select>
+        </div>
+
+        <!-- Custom model name — shown when Ollama + __custom__ is selected -->
+        <div class="form-group hidden" id="custom-model-group">
+          <label class="form-label" for="custom-model-input">Model name</label>
+          <input id="custom-model-input" type="text" class="form-input"
+            placeholder="e.g. llama3.2:latest" autocomplete="off" spellcheck="false" />
+          <p class="field-hint">Must match the exact name shown by <code>ollama list</code></p>
+        </div>
+
+        <button id="btn-save" class="btn btn-primary">Save and activate</button>
+
+        <p class="privacy-note">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1L2 3v3c0 2.2 1.7 4.2 4 4.7C8.3 10.2 10 8.2 10 6V3L6 1z"
+              stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+          </svg>
+          Your email content goes directly to the provider you choose. MailAssist stores nothing.
+        </p>
+      </section>
+
+      <!-- ── Configured state ────────────────────────────────────── -->
+      <section id="section-configured" class="section hidden">
+        <div class="key-card">
+          <div class="key-card-row">
+            <span class="key-card-label">Provider</span>
+            <span id="display-provider" class="key-card-value"></span>
+          </div>
+          <div class="key-card-row">
+            <span class="key-card-label">Model</span>
+            <span id="display-model" class="key-card-value"></span>
+          </div>
+          <div class="key-card-row" id="display-key-row">
+            <span class="key-card-label">API key</span>
+            <span id="display-key" class="key-card-value key-masked"></span>
+          </div>
+          <div class="key-card-row hidden" id="display-url-row">
+            <span class="key-card-label">Server</span>
+            <span id="display-url" class="key-card-value" style="font-size:11.5px;"></span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:14px;">
+          <label class="form-label" for="model-select-edit">Switch model</label>
+          <select id="model-select-edit" class="form-select"></select>
+        </div>
+
+        <div class="form-group hidden" id="custom-model-edit-group">
+          <label class="form-label" for="custom-model-edit-input">Custom model name</label>
+          <input id="custom-model-edit-input" type="text" class="form-input"
+            placeholder="e.g. llama3.2:latest" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="test-row">
+          <button id="btn-test" class="btn btn-secondary">Test connection</button>
+          <span id="test-result" class="test-result"></span>
+        </div>
+
+        <button id="btn-change-key" class="btn btn-ghost btn-sm">Change provider / key</button>
+      </section>
+
+    </main>
+
+    <footer class="popup-footer">
+      <span>Open Gmail or Outlook to start writing</span>
+    </footer>
+  </div>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
